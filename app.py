@@ -1,7 +1,19 @@
 import tkinter as tk
 from tkinter import ttk
 import os
+import sys
 from PIL import Image, ImageTk
+
+
+def resource_path(relative_path):
+    """ Получает абсолютный путь к ресурсу для работы с PyInstaller """
+    try:
+        # PyInstaller создает временную папку в _MEIPASS
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(".")
+
+    return os.path.join(base_path, relative_path)
 
 
 class SmartHomeApp:
@@ -28,24 +40,32 @@ class SmartHomeApp:
         for device_id, (name, color) in self.devices.items():
             # Большие изображения (280x180)
             big_file = f"{device_id}_big.png"
-            if os.path.exists(big_file):
+            big_path = resource_path(big_file)  # ИСПРАВЛЕНО
+
+            if os.path.exists(big_path):  # ИСПРАВЛЕНО
                 try:
-                    img = Image.open(big_file).resize((280, 180))
+                    img = Image.open(big_path).resize((280, 180))  # ИСПРАВЛЕНО
                     self.images[device_id] = ImageTk.PhotoImage(img)
-                except:
+                except Exception as e:
+                    print(f"Ошибка загрузки {big_file}: {e}")
                     self.images[device_id] = self.create_simple_image(color, device_id.upper(), (280, 180))
             else:
+                print(f"Файл не найден: {big_path}")  # Для отладки
                 self.images[device_id] = self.create_simple_image(color, device_id.upper(), (280, 180))
 
             # Маленькие изображения для кнопок (35x35)
             icon_file = f"{device_id}_icon.png"
-            if os.path.exists(icon_file):
+            icon_path = resource_path(icon_file)  # ИСПРАВЛЕНО
+
+            if os.path.exists(icon_path):  # ИСПРАВЛЕНО
                 try:
-                    img = Image.open(icon_file).resize((35, 35))
+                    img = Image.open(icon_path).resize((35, 35))  # ИСПРАВЛЕНО
                     self.button_images[device_id] = ImageTk.PhotoImage(img)
-                except:
+                except Exception as e:
+                    print(f"Ошибка загрузки {icon_file}: {e}")
                     self.button_images[device_id] = self.create_simple_image(color, "", (35, 35))
             else:
+                print(f"Файл не найден: {icon_path}")  # Для отладки
                 self.button_images[device_id] = self.create_simple_image(color, "", (35, 35))
 
     def create_simple_image(self, color, text, size):
